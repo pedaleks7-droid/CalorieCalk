@@ -1,71 +1,122 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Calorie Calculator";
 }
 
+<!-- 1. START OF STYLING TAG (Makes the calculator look clean on screen) -->
 <style>
-    /* Now that the project is building, we can safely override the body! */
-    body {
-        background-image: linear-gradient(-69deg, #000000, #2c003e, #6f00ff, #000000) !important;
-        background-size: 400% 400% !important;
-        animation: mixPaint 11s ease infinite !important;
-        color: white !important;
+    .calc-container {
+        max-width: 420px;
+        margin: 40px auto;
+        padding: 25px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #222222;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        font-family: Arial, sans-serif;
     }
 
-    /* We keep the double @@ so Razor C# doesn't crash */
-    @@keyframes mixPaint {
-        0% {
-            background-position: 0% 50%;
-        }
-
-        50% {
-            background-position: 100% 50%;
-        }
-
-        100% {
-            background-position: 0% 50%;
-        }
+    .form-group {
+        margin-bottom: 15px;
     }
 
-    /* This keeps the text inside your calculator card dark so you can read it */
-    .calculator-text {
-        color: #212529 !important;
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+    .calc-btn {
+        width: 100%;
+        padding: 10px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+        .calc-btn:hover {
+            background-color: #218838;
+        }
+
+    .result-box {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background-color: #e9f7ef;
+        text-align: center;
+    }
+
+    .d-none {
+        display: none;
     }
 </style>
+<!-- END OF STYLING TAG -->
+<!-- 2. START OF HTML TAGS (Draws the textboxes and button on the page) -->
+<div class="calc-container">
+    <h2>Calorie Calculator</h2>
 
-<div class="text-center mt-4">
-    <!-- Added a little text shadow so it pops against the dark background -->
-    <h1 class="display-4 fw-bold" style="text-shadow: 2px 2px 4px #000;">Calorie Calculator</h1>
-    <p style="text-shadow: 1px 1px 3px #000;">Enter your details below to calculate your daily caloric needs.</p>
-</div>
+    <div class="form-group">
+        <label for="age">Age (years)</label>
+        <input type="number" id="age" placeholder="25" />
+    </div>
 
-<div class="container mt-4">
-    <!-- Wrapped your form in a Bootstrap card to make it look clean and professional -->
-    <div class="card shadow-lg p-4 bg-white rounded calculator-text" style="max-width: 600px; margin: auto;">
-        <form>
-            <div class="form-group mb-3">
-                <label for="age" class="fw-bold">Age</label>
-                <input type="number" class="form-control" id="age" placeholder="Enter age">
-            </div>
+    <div class="form-group">
+        <label for="gender">Gender</label>
+        <select id="gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+    </div>
 
-            <div class="form-group mb-3">
-                <label for="gender" class="fw-bold">Gender</label>
-                <select class="form-control" id="gender">
-                    <option>Male</option>
-                    <option>Female</option>
-                </select>
-            </div>
+    <div class="form-group">
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" placeholder="70" />
+    </div>
 
-            <div class="form-group mb-3">
-                <label for="weight" class="fw-bold">Weight (kg)</label>
-                <input type="number" class="form-control" id="weight" placeholder="Enter weight">
-            </div>
+    <div class="form-group">
+        <label for="height">Height (cm)</label>
+        <input type="number" id="height" placeholder="175" />
+    </div>
 
-            <div class="form-group mb-3">
-                <label for="height" class="fw-bold">Height (cm)</label>
-                <input type="number" class="form-control" id="height" placeholder="Enter height">
-            </div>
+    <button id="calcBtn" class="calc-btn">Calculate Calories</button>
 
-            <button type="button" class="btn btn-primary w-100 fw-bold fs-5 mt-2">Calculate</button>
-        </form>
+    <div id="resultBox" class="result-box d-none">
+        <h3 id="calorieOutput"></h3>
+        <p id="bmrOutput"></p>
     </div>
 </div>
+<!-- END OF HTML TAGS -->
+<!-- 3. START OF SCRIPT TAG (Hides your logic from the screen and makes the button work) -->
+<script>
+    // Calorie Calculator Logic
+    const calcBtn = document.getElementById('calcBtn');
+    const resultBox = document.getElementById('resultBox');
+    const calorieOutput = document.getElementById('calorieOutput');
+    const bmrOutput = document.getElementById('bmrOutput');
+
+    calcBtn.addEventListener('click', () => {
+        const age = parseFloat(document.getElementById('age').value) || 25;
+        const gender = document.getElementById('gender').value;
+        const weight = parseFloat(document.getElementById('weight').value) || 70;
+        const height = parseFloat(document.getElementById('height').value) || 175;
+
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+        bmr += (gender === 'Male') ? 5 : -161;
+        const dailyCalories = Math.round(bmr * 1.375);
+
+        calorieOutput.textContent = `${dailyCalories.toLocaleString()} kcal / day`;
+        bmrOutput.textContent = `Basal Metabolic Rate (BMR): ${Math.round(bmr).toLocaleString()} kcal/day`;
+        resultBox.classList.remove('d-none');
+    });
+</script>
+<!-- END OF SCRIPT TAG -->
