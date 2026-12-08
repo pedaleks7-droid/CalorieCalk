@@ -2,121 +2,100 @@
     ViewData["Title"] = "Calorie Calculator";
 }
 
-<!-- 1. START OF STYLING TAG (Makes the calculator look clean on screen) -->
-<style>
-    .calc-container {
-        max-width: 420px;
-        margin: 40px auto;
-        padding: 25px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.9);
-        color: #222222;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        font-family: Arial, sans-serif;
-    }
+<!--
+    Calorie calculator. The logic is in wwwroot/js/calculator.js and the styles in wwwroot/css/site.css.
+    The animated background behind it comes from _Layout (change it on the Background tab).
+-->
+<div class="calc-card">
+    <h1 class="h2 fw-bold mb-1">Calorie Calculator</h1>
+    <p class="text-muted mb-4">Find out how many calories you need each day.</p>
 
-    .form-group {
-        margin-bottom: 15px;
-    }
+    <form id="calcForm" novalidate>
+        <div class="row g-3">
+            <div class="col-6">
+                <label for="age" class="form-label fw-semibold">Age (years)</label>
+                <input type="number" class="form-control" id="age" min="15" max="100" step="1" inputmode="numeric" placeholder="e.g. 25" required />
+                <div class="invalid-feedback">Enter an age from 15 to 100.</div>
+            </div>
 
-        .form-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
+            <div class="col-6">
+                <label for="gender" class="form-label fw-semibold">Gender</label>
+                <select id="gender" class="form-select">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
 
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
+            <div class="col-6">
+                <label for="weight" class="form-label fw-semibold">Weight (kg)</label>
+                <input type="number" class="form-control" id="weight" min="30" max="300" step="0.1" inputmode="decimal" placeholder="e.g. 70" required />
+                <div class="invalid-feedback">Enter a weight from 30 to 300 kg.</div>
+            </div>
 
-    .calc-btn {
-        width: 100%;
-        padding: 10px;
-        background-color: #28a745;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        font-size: 16px;
-        cursor: pointer;
-    }
+            <div class="col-6">
+                <label for="height" class="form-label fw-semibold">Height (cm)</label>
+                <input type="number" class="form-control" id="height" min="100" max="250" step="0.1" inputmode="decimal" placeholder="e.g. 175" required />
+                <div class="invalid-feedback">Enter a height from 100 to 250 cm.</div>
+            </div>
 
-        .calc-btn:hover {
-            background-color: #218838;
-        }
+            <div class="col-12">
+                <label for="activity" class="form-label fw-semibold">How active are you?</label>
+                <select id="activity" class="form-select">
+                    <option value="1.2">Sedentary (little or no exercise)</option>
+                    <option value="1.375" selected>Lightly active (exercise 1–3 days a week)</option>
+                    <option value="1.55">Moderately active (exercise 3–5 days a week)</option>
+                    <option value="1.725">Very active (exercise 6–7 days a week)</option>
+                    <option value="1.9">Extra active (hard training or a physical job)</option>
+                </select>
+            </div>
+        </div>
 
-    .result-box {
-        margin-top: 20px;
-        padding: 15px;
-        border-radius: 8px;
-        background-color: #e9f7ef;
-        text-align: center;
-    }
+        <button type="submit" id="calcBtn" class="btn btn-success btn-lg w-100 fw-semibold mt-4">Calculate Calories</button>
+    </form>
 
-    .d-none {
-        display: none;
-    }
-</style>
-<!-- END OF STYLING TAG -->
-<!-- 2. START OF HTML TAGS (Draws the textboxes and button on the page) -->
-<div class="calc-container">
-    <h2>Calorie Calculator</h2>
+    <div id="resultBox" class="mt-4 d-none" aria-live="polite">
+        <div class="result-main">
+            <span class="result-label">To keep your weight</span>
+            <span class="result-value" id="calorieOutput">0</span>
+            <span class="result-unit">kcal / day</span>
+        </div>
 
-    <div class="form-group">
-        <label for="age">Age (years)</label>
-        <input type="number" id="age" placeholder="25" />
-    </div>
+        <div class="row g-2 mt-1">
+            <div class="col-6">
+                <div class="result-tile lose">
+                    Lose ~0.5 kg a week
+                    <strong id="loseOutput">0</strong>
+                    kcal / day
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="result-tile gain">
+                    Gain ~0.5 kg a week
+                    <strong id="gainOutput">0</strong>
+                    kcal / day
+                </div>
+            </div>
+        </div>
+        <p id="loseNote" class="small text-muted mt-2 mb-0 d-none"></p>
 
-    <div class="form-group">
-        <label for="gender">Gender</label>
-        <select id="gender">
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-        </select>
-    </div>
+        <ul class="list-unstyled result-details mt-3 mb-0">
+            <li>
+                <span>Basal Metabolic Rate (BMR)</span>
+                <strong><span id="bmrOutput">0</span> kcal / day</strong>
+            </li>
+            <li>
+                <span>Body Mass Index (BMI)</span>
+                <strong><span id="bmiOutput">0</span> <span id="bmiCategory" class="badge"></span></strong>
+            </li>
+        </ul>
 
-    <div class="form-group">
-        <label for="weight">Weight (kg)</label>
-        <input type="number" id="weight" placeholder="70" />
-    </div>
-
-    <div class="form-group">
-        <label for="height">Height (cm)</label>
-        <input type="number" id="height" placeholder="175" />
-    </div>
-
-    <button id="calcBtn" class="calc-btn">Calculate Calories</button>
-
-    <div id="resultBox" class="result-box d-none">
-        <h3 id="calorieOutput"></h3>
-        <p id="bmrOutput"></p>
+        <p class="small text-muted mt-3 mb-0">
+            BMR is the energy your body uses at complete rest. Estimates use the Mifflin-St Jeor formula;
+            they are a starting point, not medical advice.
+        </p>
     </div>
 </div>
-<!-- END OF HTML TAGS -->
-<!-- 3. START OF SCRIPT TAG (Hides your logic from the screen and makes the button work) -->
-<script>
-    // Calorie Calculator Logic
-    const calcBtn = document.getElementById('calcBtn');
-    const resultBox = document.getElementById('resultBox');
-    const calorieOutput = document.getElementById('calorieOutput');
-    const bmrOutput = document.getElementById('bmrOutput');
 
-    calcBtn.addEventListener('click', () => {
-        const age = parseFloat(document.getElementById('age').value) || 25;
-        const gender = document.getElementById('gender').value;
-        const weight = parseFloat(document.getElementById('weight').value) || 70;
-        const height = parseFloat(document.getElementById('height').value) || 175;
-
-        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
-        bmr += (gender === 'Male') ? 5 : -161;
-        const dailyCalories = Math.round(bmr * 1.375);
-
-        calorieOutput.textContent = `${dailyCalories.toLocaleString()} kcal / day`;
-        bmrOutput.textContent = `Basal Metabolic Rate (BMR): ${Math.round(bmr).toLocaleString()} kcal/day`;
-        resultBox.classList.remove('d-none');
-    });
-</script>
-<!-- END OF SCRIPT TAG -->
+@section Scripts {
+    <script src="~/js/calculator.js" asp-append-version="true"></script>
+}

@@ -34,7 +34,7 @@
         amountSlider: $('amountSlider'),
         amountBadge: $('amountBadge'),
         interactiveSwitch: $('interactiveSwitch'),
-        motionNote: $('motionNote'),
+        currentThemeName: $('currentThemeName'),
         pauseBtn: $('pauseBtn'),
         peekBtn: $('peekBtn'),
         peekExit: $('peekExit'),
@@ -150,7 +150,7 @@
         const paused = SB.isPaused();
         els.pauseBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
         els.pauseBtn.setAttribute('aria-pressed', String(paused));
-        els.motionNote.classList.toggle('d-none', !(SB.prefersReducedMotion() && paused));
+        els.currentThemeName.textContent = SB.presetName(s.preset);
 
         // Effects
         const particleRadio = document.querySelector(`input[name="particles"][value="${s.particles}"]`);

@@ -52,7 +52,7 @@
         flow: true,          // gradient drifts across the screen
         rainbow: false,      // colours cycle through the rainbow
         pulse: false,        // glow breathes in and out
-        paused: null,        // null = automatic (paused if the device asks for reduced motion)
+        paused: false,       // the Pause / Play button
         particles: 'none',
         particleCount: 60,
         interactive: true,   // particles move away from the mouse / finger
@@ -168,7 +168,7 @@
     function gradientCss(look) {
         const a = clamp(look.intensity, 0, 100, 100) / 100;
         const c = look.colors.map(col => rgba(col, a));
-        return `linear-gradient(${look.angle}deg, ${look.base}, ${c[0]}, ${c[1]}, ${c[2]}, ${look.base})`;
+        return `linear-gradient(${look.angle}deg, ${look.base} 0%, ${c[0]} 22%, ${c[1]} 50%, ${c[2]} 78%, ${look.base} 100%)`;
     }
 
     /** "dark" or "light" - what the background mostly looks like. */
@@ -199,7 +199,7 @@
         ['flow', 'rainbow', 'pulse', 'interactive'].forEach(k => {
             if (typeof raw[k] === 'boolean') s[k] = raw[k];
         });
-        if (raw.paused === true || raw.paused === false || raw.paused === null) s.paused = raw.paused;
+        s.paused = raw.paused === true;
         if (PARTICLE_TYPES.includes(raw.particles)) s.particles = raw.particles;
         s.particleCount = Math.round(clamp(raw.particleCount, 10, 200, s.particleCount));
         if (TEXT_COLORS.includes(raw.textColor)) s.textColor = raw.textColor;
@@ -225,9 +225,9 @@
 
     let settings = sanitize(readJson(STORAGE_KEY));
 
-    const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    const prefersReducedMotion = () => !!(reducedMotionQuery && reducedMotionQuery.matches);
-    const isPaused = () => (settings.paused === null ? prefersReducedMotion() : settings.paused);
+    // The background always animates unless you press Pause. (It used to start paused when Windows
+    // had "Show animations" turned off, which is common on school PCs - that looked like it was broken.)
+    const isPaused = () => settings.paused === true;
 
     /* --------------------------------------------------- colours (CSS vars) */
 
@@ -568,11 +568,15 @@
         }
     });
 
-    if (reducedMotionQuery) {
-        const onMotionPreference = () => { applyMotion(); notify(); };
-        if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', onMotionPreference);
-        else if (reducedMotionQuery.addListener) reducedMotionQuery.addListener(onMotionPreference);
-    }
+    // Coming back with the browser's Back button can show an old copy of the page:
+    // re-read the settings so it matches what you picked on the Background tab.
+    window.addEventListener('pageshow', e => {
+        if (e.persisted) {
+            settings = sanitize(readJson(STORAGE_KEY));
+            applyAll();
+            notify();
+        }
+    });
 
     /* ------------------------------------------------------------ public API */
 
@@ -677,8 +681,11 @@
         randomize,
         myThemes,
         isPaused,
-        prefersReducedMotion,
         togglePause: () => set({ paused: !isPaused() }),
+        presetName(id) {
+            const p = PRESETS.find(x => x.id === id) || myThemes.list().find(t => t.id === id);
+            return p ? p.name : 'Custom';
+        },
         colorsFromHue,
         hexToHue,
         colorName,

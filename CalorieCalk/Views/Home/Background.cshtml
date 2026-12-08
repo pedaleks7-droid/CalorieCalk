@@ -9,43 +9,44 @@
     and update other open tabs instantly. The page logic lives in wwwroot/js/background-settings.js.
 -->
 
-<div class="bg-settings py-2">
+<div class="bg-settings pb-2">
 
-    <!-- Title + quick actions -->
-    <div class="fx-panel mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-            <h1 class="h3 fw-bold mb-1">🎨 Background</h1>
-            <p class="mb-0 text-soft">
-                Pick a theme or build your own. It applies to every page, saves automatically and updates your other open tabs instantly.
-            </p>
+    <!-- The open "stage": nothing covers the background here, so you always see the live result -->
+    <section class="bg-stage" aria-labelledby="bgTitle">
+        <h1 id="bgTitle">🎨 Background</h1>
+        <p>
+            This is your live background. It is used on <strong>every page</strong> of the site,
+            is saved automatically and updates your other open tabs instantly.
+        </p>
+        <span class="current-theme">Current theme: <span id="currentThemeName">Purple Haze</span></span>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button type="button" id="pauseBtn" class="btn fx-btn" aria-pressed="false">⏸ Pause</button>
+            <button type="button" id="peekBtn" class="btn fx-btn" title="Hide this page for a moment to see the whole background">👁 Full screen</button>
+            <button type="button" id="randomBtn" class="btn fx-btn">🎲 Surprise me</button>
+            <button type="button" id="resetBtn" class="btn fx-btn">↺ Reset</button>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" id="pauseBtn" class="btn btn-sm fx-btn" aria-pressed="false">⏸ Pause</button>
-            <button type="button" id="peekBtn" class="btn btn-sm fx-btn" title="Hide this page for a moment to see the whole background">👁 Peek</button>
-            <button type="button" id="randomBtn" class="btn btn-sm fx-btn">🎲 Surprise me</button>
-            <button type="button" id="resetBtn" class="btn btn-sm fx-btn">↺ Reset</button>
-        </div>
-    </div>
+        <span class="scroll-hint">▼ Scroll down to change it</span>
+    </section>
+
+    <section class="fx-panel mb-4" aria-labelledby="themesTitle">
+        <h2 id="themesTitle">Themes</h2>
+        <div id="presetGrid" class="preset-grid" role="group" aria-label="Built-in themes"></div>
+
+        <h2 class="mt-4 mb-2">My themes</h2>
+        <p id="myThemesEmpty" class="small text-soft mb-2">
+            Nothing saved yet. Set up a background you like, give it a name and save it here.
+        </p>
+        <div id="myThemesGrid" class="preset-grid mb-3" role="group" aria-label="Your saved themes"></div>
+        <form id="saveThemeForm" class="d-flex gap-2" style="max-width: 32rem;" autocomplete="off">
+            <label for="themeName" class="visually-hidden">Theme name</label>
+            <input type="text" id="themeName" class="form-control form-control-sm" maxlength="40" placeholder="Name, e.g. Gym mode" />
+            <button type="submit" class="btn btn-sm btn-light text-nowrap">💾 Save current</button>
+        </form>
+    </section>
 
     <div class="row g-4">
-        <!-- LEFT: themes and colours -->
+        <!-- LEFT: colours -->
         <div class="col-12 col-lg-7 d-flex flex-column gap-4">
-
-            <section class="fx-panel" aria-labelledby="themesTitle">
-                <h2 id="themesTitle">Themes</h2>
-                <div id="presetGrid" class="preset-grid" role="group" aria-label="Built-in themes"></div>
-
-                <h2 class="mt-4 mb-2">My themes</h2>
-                <p id="myThemesEmpty" class="small text-soft mb-2">
-                    Nothing saved yet. Set up a background you like, give it a name and save it here.
-                </p>
-                <div id="myThemesGrid" class="preset-grid mb-3" role="group" aria-label="Your saved themes"></div>
-                <form id="saveThemeForm" class="d-flex gap-2" autocomplete="off">
-                    <label for="themeName" class="visually-hidden">Theme name</label>
-                    <input type="text" id="themeName" class="form-control form-control-sm" maxlength="40" placeholder="Name, e.g. Gym mode" />
-                    <button type="submit" class="btn btn-sm btn-light text-nowrap">💾 Save current</button>
-                </form>
-            </section>
 
             <section class="fx-panel" aria-labelledby="coloursTitle">
                 <h2 id="coloursTitle">Colours</h2>
@@ -100,10 +101,6 @@
 
             <section class="fx-panel" aria-labelledby="motionTitle">
                 <h2 id="motionTitle">Motion</h2>
-
-                <div id="motionNote" class="alert alert-info py-2 small d-none" role="status">
-                    Your device asks for reduced motion, so the background starts paused. Press <strong>Play</strong> to animate it anyway.
-                </div>
 
                 <div class="d-flex flex-wrap gap-3 mb-3">
                     <div class="form-check form-switch">
@@ -197,7 +194,7 @@
     </div>
 </div>
 
-<button type="button" id="peekExit" class="btn btn-light shadow peek-exit">👁 Show settings</button>
+<button type="button" id="peekExit" class="btn btn-light shadow peek-exit">👁 Back to settings</button>
 
 @section Scripts {
     <script src="~/js/background-settings.js" asp-append-version="true"></script>
