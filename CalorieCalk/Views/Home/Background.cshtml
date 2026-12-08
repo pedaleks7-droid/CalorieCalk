@@ -1,0 +1,204 @@
+﻿@{
+    ViewData["Title"] = "Background";
+}
+
+<!--
+    Background settings page.
+    Everything here changes the animated background of the WHOLE site (every page uses _Layout,
+    which loads wwwroot/js/background.js). Settings are saved in the browser automatically
+    and update other open tabs instantly. The page logic lives in wwwroot/js/background-settings.js.
+-->
+
+<div class="bg-settings py-2">
+
+    <!-- Title + quick actions -->
+    <div class="fx-panel mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">🎨 Background</h1>
+            <p class="mb-0 text-soft">
+                Pick a theme or build your own. It applies to every page, saves automatically and updates your other open tabs instantly.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="pauseBtn" class="btn btn-sm fx-btn" aria-pressed="false">⏸ Pause</button>
+            <button type="button" id="peekBtn" class="btn btn-sm fx-btn" title="Hide this page for a moment to see the whole background">👁 Peek</button>
+            <button type="button" id="randomBtn" class="btn btn-sm fx-btn">🎲 Surprise me</button>
+            <button type="button" id="resetBtn" class="btn btn-sm fx-btn">↺ Reset</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT: themes and colours -->
+        <div class="col-12 col-lg-7 d-flex flex-column gap-4">
+
+            <section class="fx-panel" aria-labelledby="themesTitle">
+                <h2 id="themesTitle">Themes</h2>
+                <div id="presetGrid" class="preset-grid" role="group" aria-label="Built-in themes"></div>
+
+                <h2 class="mt-4 mb-2">My themes</h2>
+                <p id="myThemesEmpty" class="small text-soft mb-2">
+                    Nothing saved yet. Set up a background you like, give it a name and save it here.
+                </p>
+                <div id="myThemesGrid" class="preset-grid mb-3" role="group" aria-label="Your saved themes"></div>
+                <form id="saveThemeForm" class="d-flex gap-2" autocomplete="off">
+                    <label for="themeName" class="visually-hidden">Theme name</label>
+                    <input type="text" id="themeName" class="form-control form-control-sm" maxlength="40" placeholder="Name, e.g. Gym mode" />
+                    <button type="submit" class="btn btn-sm btn-light text-nowrap">💾 Save current</button>
+                </form>
+            </section>
+
+            <section class="fx-panel" aria-labelledby="coloursTitle">
+                <h2 id="coloursTitle">Colours</h2>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="hueSlider" class="fw-semibold small">Quick colour (main → too much!)</label>
+                        <span id="hueBadge" class="badge rounded-pill">Purple (270°)</span>
+                    </div>
+                    <input type="range" class="hue-slider" id="hueSlider" min="0" max="450" value="270" />
+                    <div class="scale mt-1">
+                        <span>Red</span><span>Yellow</span><span>Green</span><span>Blue</span><span>Purple</span>
+                        <span class="text-warning fw-bold">🔥 TOO MUCH!</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <p class="fw-semibold small mb-2">Or pick each colour yourself</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <label class="color-field">
+                            <input type="color" class="form-control form-control-color" id="color1" value="#2c003e" />
+                            Colour 1
+                        </label>
+                        <label class="color-field">
+                            <input type="color" class="form-control form-control-color" id="color2" value="#6f00ff" />
+                            Colour 2
+                        </label>
+                        <label class="color-field">
+                            <input type="color" class="form-control form-control-color" id="color3" value="#3d0099" />
+                            Colour 3
+                        </label>
+                        <label class="color-field ms-sm-3">
+                            <input type="color" class="form-control form-control-color" id="baseColor" value="#000000" />
+                            Base / edges
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="intensitySlider" class="fw-semibold small">Glow strength</label>
+                        <span id="intensityBadge" class="badge bg-light text-dark">100%</span>
+                    </div>
+                    <input type="range" class="form-range" id="intensitySlider" min="0" max="100" value="100" />
+                    <div class="scale"><span>0% (only base colour)</span><span>50%</span><span>100% (full glow)</span></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT: motion, effects, readability -->
+        <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+
+            <section class="fx-panel" aria-labelledby="motionTitle">
+                <h2 id="motionTitle">Motion</h2>
+
+                <div id="motionNote" class="alert alert-info py-2 small d-none" role="status">
+                    Your device asks for reduced motion, so the background starts paused. Press <strong>Play</strong> to animate it anyway.
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="flowSwitch" checked />
+                        <label class="form-check-label small" for="flowSwitch">🌊 Flow</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="rainbowSwitch" />
+                        <label class="form-check-label small" for="rainbowSwitch">🌈 Rainbow cycle</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pulseSwitch" />
+                        <label class="form-check-label small" for="pulseSwitch">💓 Pulse</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="speedSlider" class="fw-semibold small">Speed</label>
+                        <span id="speedBadge" class="badge bg-info text-dark">11s per cycle</span>
+                    </div>
+                    <input type="range" class="form-range" id="speedSlider" min="1" max="30" step="0.5" value="20" />
+                    <div class="scale"><span>Slow (30s)</span><span>Original (11s)</span><span>Turbo (1s)</span></div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="directionSlider" class="fw-semibold small">Direction</label>
+                        <span class="badge bg-warning text-dark">
+                            <span id="directionArrow" class="direction-arrow" aria-hidden="true">↑</span>
+                            <span id="directionBadge">-69°</span>
+                        </span>
+                    </div>
+                    <input type="range" class="form-range" id="directionSlider" min="-180" max="180" value="-69" />
+                    <div class="scale"><span>-180°</span><span>-90°</span><span>0°</span><span>+90°</span><span>+180°</span></div>
+                </div>
+            </section>
+
+            <section class="fx-panel" aria-labelledby="effectsTitle">
+                <h2 id="effectsTitle">Effects</h2>
+
+                <div class="d-flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Floating particles">
+                    <input type="radio" class="btn-check" name="particles" id="particles-none" value="none" checked />
+                    <label class="btn btn-sm" for="particles-none">None</label>
+
+                    <input type="radio" class="btn-check" name="particles" id="particles-stars" value="stars" />
+                    <label class="btn btn-sm" for="particles-stars">⭐ Stars</label>
+
+                    <input type="radio" class="btn-check" name="particles" id="particles-bubbles" value="bubbles" />
+                    <label class="btn btn-sm" for="particles-bubbles">🫧 Bubbles</label>
+
+                    <input type="radio" class="btn-check" name="particles" id="particles-snow" value="snow" />
+                    <label class="btn btn-sm" for="particles-snow">❄️ Snow</label>
+
+                    <input type="radio" class="btn-check" name="particles" id="particles-food" value="food" />
+                    <label class="btn btn-sm" for="particles-food">🍎 Healthy food</label>
+
+                    <input type="radio" class="btn-check" name="particles" id="particles-fireflies" value="fireflies" />
+                    <label class="btn btn-sm" for="particles-fireflies">✨ Fireflies</label>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="amountSlider" class="fw-semibold small">Amount</label>
+                        <span id="amountBadge" class="badge bg-light text-dark">60</span>
+                    </div>
+                    <input type="range" class="form-range" id="amountSlider" min="10" max="200" step="5" value="60" />
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="interactiveSwitch" checked />
+                    <label class="form-check-label small" for="interactiveSwitch">🖱 Particles move away from your mouse / finger</label>
+                </div>
+            </section>
+
+            <section class="fx-panel" aria-labelledby="textTitle">
+                <h2 id="textTitle">Text on the background</h2>
+                <p class="small text-soft mb-2">Colour of text that sits straight on the background, like the footer.</p>
+                <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Text colour">
+                    <input type="radio" class="btn-check" name="textColor" id="text-auto" value="auto" checked />
+                    <label class="btn btn-sm" for="text-auto">Automatic</label>
+
+                    <input type="radio" class="btn-check" name="textColor" id="text-light" value="light" />
+                    <label class="btn btn-sm" for="text-light">Light text</label>
+
+                    <input type="radio" class="btn-check" name="textColor" id="text-dark" value="dark" />
+                    <label class="btn btn-sm" for="text-dark">Dark text</label>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<button type="button" id="peekExit" class="btn btn-light shadow peek-exit">👁 Show settings</button>
+
+@section Scripts {
+    <script src="~/js/background-settings.js" asp-append-version="true"></script>
+}
