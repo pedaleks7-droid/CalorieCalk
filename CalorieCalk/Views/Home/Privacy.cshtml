@@ -1,44 +1,15 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
+<!-- The animated background comes from _Layout (wwwroot/js/background.js), so this page needs no background code. -->
+<div class="glass-card p-4 my-4 mx-auto" style="max-width: 720px;">
+    <h1>@ViewData["Title"]</h1>
 
-@{
-    ViewData["Title"] = "Home Page";
-}
+    <p>Use this page to detail your site's privacy policy.</p>
 
-<!-- THE MAGIC BACKGROUND DIV -->
-<div id="magic-background"></div>
-
-{
-<style>
-    /* Now that the project is building, we can safely override the body! */
-    body {
-        background: linear-gradient(-45deg, #000000, #2c003e, #6f00ff, #000000) !important;
-        background-size: 400% 400% !important;
-        animation: mixPaint 12s ease infinite !important;
-        color: white !important;
-    }
-
-    /* We keep the double @@ so Razor C# doesn't crash */
-    @@keyframes mixPaint {
-        0% {
-            background-position: 0% 50%;
-        }
-
-        50% {
-            background-position: 100% 50%;
-        }
-
-        100% {
-            background-position: 0% 50%;
-        }
-    }
-
-    /* This keeps the text inside your calculator card dark so you can read it */
-    .calculator-text {
-        color: #212529 !important;
-    }
-</style>
-       }
+    <p class="mb-0">
+        Your background settings and saved themes are stored only in your own browser (localStorage).
+        They are never sent to the server.
+    </p>
+</div>

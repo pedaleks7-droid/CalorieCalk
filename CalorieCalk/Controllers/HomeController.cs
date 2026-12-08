@@ -23,6 +23,12 @@ namespace CalorieCalk.Controllers
             return View();
         }
 
+        // Settings page for the animated site background (Views/Home/Background.cshtml)
+        public IActionResult Background()
+        {
+            return View();
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
