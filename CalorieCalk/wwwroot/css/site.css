@@ -20,3 +20,83 @@ html {
 body {
   margin-bottom: 60px;
 }
+/* ---------- Calorie calculator (Views/Home/Index.cshtml) ---------- */
+
+.calc-card {
+  max-width: 540px;
+  margin: 2.5rem auto;
+  padding: 2rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: #212529;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.result-main {
+  text-align: center;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #e9f7ef;
+}
+
+.result-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #198754;
+}
+
+.result-value {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #146c43;
+}
+
+.result-unit {
+  font-weight: 600;
+  color: #146c43;
+}
+
+.result-tile {
+  height: 100%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.result-tile strong {
+  display: block;
+  font-size: 1.4rem;
+}
+
+.result-tile.lose {
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+.result-tile.gain {
+  background: #e7f1ff;
+  color: #0a4ba8;
+}
+
+.result-details li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+@media (max-width: 575.98px) {
+  .calc-card {
+    margin: 1rem auto;
+    padding: 1.25rem;
+  }
+}

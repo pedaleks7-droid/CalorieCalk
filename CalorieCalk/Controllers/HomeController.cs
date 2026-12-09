@@ -29,6 +29,13 @@ namespace CalorieCalk.Controllers
             return View();
         }
 
+        // The page used to be called "backround" - keep old links and bookmarks working.
+        [ActionName("backround")]
+        public IActionResult OldBackgroundLink()
+        {
+            return RedirectToAction(nameof(Background));
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
