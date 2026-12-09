@@ -100,3 +100,8 @@ body {
     padding: 1.25rem;
   }
 }
+
+/* The red "design files did not load" warning in _Layout: hidden whenever this file loads. */
+#assets-missing {
+  display: none !important;
+}
